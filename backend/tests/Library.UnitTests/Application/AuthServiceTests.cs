@@ -1,3 +1,4 @@
+using ErrorOr;
 using Library.Application.Auth;
 using Library.Domain.Users;
 using NSubstitute;
@@ -10,6 +11,7 @@ public class AuthServiceTests
 
     private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
     private readonly IPasswordHasher _passwordHasher = Substitute.For<IPasswordHasher>();
+    private readonly ITokenGenerator _tokenGenerator = Substitute.For<ITokenGenerator>();
 
     [Fact]
     public async Task Register_WithValidData_CreatesAMember()
@@ -68,7 +70,47 @@ public class AuthServiceTests
         await _userRepository.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
     }
 
-    private AuthService Service() => new(_userRepository, _passwordHasher, new FakeTimeProvider(Now));
+    [Fact]
+    public async Task Login_WithValidCredentials_ReturnsTheTokenAndTheUser()
+    {
+        var user = CreateUser();
+        _userRepository.GetByEmailAsync("ana@library.com", Arg.Any<CancellationToken>()).Returns(user);
+        _passwordHasher.Verify("12345678", "hashed-password").Returns(true);
+        _tokenGenerator.Generate(user, Now.AddHours(2)).Returns("access-token");
+
+        var result = await Service().LoginAsync(new LoginRequest("ana@library.com", "12345678"), CancellationToken.None);
+
+        Assert.False(result.IsError);
+        Assert.Equal("access-token", result.Value.AccessToken);
+        Assert.Equal(Now.AddHours(2), result.Value.ExpiresAt);
+        Assert.Equal(user.Id, result.Value.User.Id);
+    }
+
+    [Fact]
+    public async Task Login_WithEmailInUppercase_FindsTheUser()
+    {
+        _userRepository.GetByEmailAsync("ana@library.com", Arg.Any<CancellationToken>()).Returns(CreateUser());
+        _passwordHasher.Verify("12345678", "hashed-password").Returns(true);
+
+        var result = await Service().LoginAsync(new LoginRequest("Ana@Library.com", "12345678"), CancellationToken.None);
+
+        Assert.False(result.IsError);
+    }
+
+    [Fact]
+    public async Task Login_WithUnknownEmailOrWrongPassword_ReturnsTheSameUnauthorizedError()
+    {
+        _userRepository.GetByEmailAsync("ana@library.com", Arg.Any<CancellationToken>()).Returns(CreateUser());
+
+        var unknownEmail = await Service().LoginAsync(new LoginRequest("nobody@library.com", "12345678"), CancellationToken.None);
+        var wrongPassword = await Service().LoginAsync(new LoginRequest("ana@library.com", "wrong-password"), CancellationToken.None);
+
+        Assert.Equal(ErrorType.Unauthorized, unknownEmail.FirstError.Type);
+        Assert.Equal(unknownEmail.FirstError, wrongPassword.FirstError);
+    }
+
+    private AuthService Service() =>
+        new(_userRepository, _passwordHasher, _tokenGenerator, new FakeTimeProvider(Now));
 
     private static RegisterRequest ValidRegisterRequest() => new("Ana Souza", "ana@library.com", "12345678");
 
