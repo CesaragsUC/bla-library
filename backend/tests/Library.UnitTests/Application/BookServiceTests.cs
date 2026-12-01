@@ -170,6 +170,27 @@ public class BookServiceTests
         await _bookRepository.Received(1).UpdateAsync(book, Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Delete_WhenBookExists_DeletesTheBook()
+    {
+        var book = CreateBook();
+        _bookRepository.GetByIdAsync(book.Id, Arg.Any<CancellationToken>()).Returns(book);
+
+        var result = await Service().DeleteAsync(book.Id, CancellationToken.None);
+
+        Assert.False(result.IsError);
+        await _bookRepository.Received(1).DeleteAsync(book, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Delete_WhenBookDoesNotExist_ReturnsNotFound()
+    {
+        var result = await Service().DeleteAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(BookErrors.NotFound, result.FirstError);
+        await _bookRepository.DidNotReceiveWithAnyArgs().DeleteAsync(default!, default);
+    }
+
     private BookService Service() => new(_bookRepository, new FakeTimeProvider(Now));
 
     private static BookRequest ValidRequest() => new("Dom Casmurro", "Machado de Assis", "9788535902044", 1899);
