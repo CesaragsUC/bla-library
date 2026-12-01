@@ -1,0 +1,63 @@
+using Library.Application.Books;
+using Library.Domain.Books;
+using NSubstitute;
+
+namespace Library.UnitTests.Application;
+
+public class BookServiceTests
+{
+    private static readonly DateTime Now = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+    private readonly IBookRepository _bookRepository = Substitute.For<IBookRepository>();
+
+    [Fact]
+    public async Task GetPage_ReturnsTheBooksOfThePageAndTheTotalCount()
+    {
+        var book = CreateBook();
+        _bookRepository.GetPageAsync(2, 10, Arg.Any<CancellationToken>()).Returns([book]);
+        _bookRepository.CountAsync(Arg.Any<CancellationToken>()).Returns(11);
+
+        var result = await Service().GetPageAsync(2, 10, CancellationToken.None);
+
+        Assert.False(result.IsError);
+        var item = Assert.Single(result.Value.Items);
+        Assert.Equal(book.Id, item.Id);
+        Assert.Equal("Dom Casmurro", item.Title);
+        Assert.Equal(2, result.Value.Page);
+        Assert.Equal(10, result.Value.PageSize);
+        Assert.Equal(11, result.Value.TotalCount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task GetPage_WithPageLessThan1_ReturnsPageError(int page)
+    {
+        var result = await Service().GetPageAsync(page, 10, CancellationToken.None);
+
+        ErrorAssert.HasValidationError(result, "page");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(51)]
+    public async Task GetPage_WithPageSizeOutOf1To50_ReturnsPageSizeError(int pageSize)
+    {
+        var result = await Service().GetPageAsync(1, pageSize, CancellationToken.None);
+
+        ErrorAssert.HasValidationError(result, "pageSize");
+    }
+
+    [Fact]
+    public async Task GetPage_WithPageSizeEqualTo50_ReturnsThePage()
+    {
+        var result = await Service().GetPageAsync(1, 50, CancellationToken.None);
+
+        Assert.False(result.IsError);
+    }
+
+    private BookService Service() => new(_bookRepository);
+
+    private static Book CreateBook(string isbn = "9788535902044") =>
+        Book.Create("Dom Casmurro", "Machado de Assis", isbn, 1899, Now).Value;
+}
