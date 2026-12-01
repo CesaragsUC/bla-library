@@ -4,6 +4,8 @@ namespace Library.Domain.Books;
 
 public sealed class Book
 {
+    public const int TitleMaxLength = 200;
+
     public Guid Id { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Author { get; private set; } = string.Empty;
@@ -17,6 +19,16 @@ public sealed class Book
 
     public static ErrorOr<Book> Create(string title, string author, string isbn, int publishedYear, DateTime now)
     {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            return BookErrors.TitleRequired;
+        }
+
+        if (title.Length > TitleMaxLength)
+        {
+            return BookErrors.TitleTooLong;
+        }
+
         return new Book
         {
             Id = Guid.CreateVersion7(),
