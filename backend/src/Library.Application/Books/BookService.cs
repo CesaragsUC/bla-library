@@ -58,4 +58,29 @@ public sealed class BookService(IBookRepository bookRepository, TimeProvider tim
         await bookRepository.AddAsync(book.Value, cancellationToken);
         return BookResponse.From(book.Value);
     }
+
+    public async Task<ErrorOr<Updated>> UpdateAsync(Guid id, BookRequest request, CancellationToken cancellationToken)
+    {
+        var book = await bookRepository.GetByIdAsync(id, cancellationToken);
+        if (book is null)
+        {
+            return BookErrors.NotFound;
+        }
+
+        var bookWithSameIsbn = await bookRepository.GetByIsbnAsync(request.Isbn, cancellationToken);
+        if (bookWithSameIsbn is not null && bookWithSameIsbn.Id != id)
+        {
+            return BookErrors.IsbnAlreadyInUse;
+        }
+
+        var updated = book.Update(
+            request.Title, request.Author, request.Isbn, request.PublishedYear, timeProvider.GetUtcNow().UtcDateTime);
+        if (updated.IsError)
+        {
+            return updated.Errors;
+        }
+
+        await bookRepository.UpdateAsync(book, cancellationToken);
+        return Result.Updated;
+    }
 }
