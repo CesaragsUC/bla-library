@@ -56,6 +56,27 @@ public class BookServiceTests
         Assert.False(result.IsError);
     }
 
+    [Fact]
+    public async Task GetById_WhenBookExists_ReturnsTheBook()
+    {
+        var book = CreateBook();
+        _bookRepository.GetByIdAsync(book.Id, Arg.Any<CancellationToken>()).Returns(book);
+
+        var result = await Service().GetByIdAsync(book.Id, CancellationToken.None);
+
+        Assert.False(result.IsError);
+        Assert.Equal(book.Id, result.Value.Id);
+        Assert.Equal("Dom Casmurro", result.Value.Title);
+    }
+
+    [Fact]
+    public async Task GetById_WhenBookDoesNotExist_ReturnsNotFound()
+    {
+        var result = await Service().GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(BookErrors.NotFound, result.FirstError);
+    }
+
     private BookService Service() => new(_bookRepository);
 
     private static Book CreateBook(string isbn = "9788535902044") =>
