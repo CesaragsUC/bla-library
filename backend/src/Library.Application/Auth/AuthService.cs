@@ -7,7 +7,7 @@ public sealed class AuthService(
     IUserRepository userRepository,
     IPasswordHasher passwordHasher,
     ITokenGenerator tokenGenerator,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider) : IAuthService
 {
     private const int PasswordMinLength = 8;
 
