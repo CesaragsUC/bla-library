@@ -47,6 +47,36 @@ public class UserTests
         ErrorAssert.HasValidationError(result, "name");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("ana")]
+    [InlineData("ana@")]
+    [InlineData("@library.com")]
+    [InlineData("Ana Souza <ana@library.com>")]
+    public void Create_WithInvalidEmail_ReturnsEmailError(string email)
+    {
+        var result = CreateUser(email: email);
+
+        ErrorAssert.HasValidationError(result, "email");
+    }
+
+    [Fact]
+    public void Create_WithEmailLongerThan200Characters_ReturnsEmailError()
+    {
+        var result = CreateUser(email: new string('a', 189) + "@library.com");
+
+        ErrorAssert.HasValidationError(result, "email");
+    }
+
+    [Fact]
+    public void Create_WithSeveralInvalidFields_ReturnsAllErrors()
+    {
+        var result = User.Create("", "ana", "password-hash", UserRole.Member, Now);
+
+        Assert.True(result.IsError);
+        Assert.Equal(new[] { "name", "email" }, result.Errors.Select(error => error.Code));
+    }
+
     private static ErrorOr<User> CreateUser(string name = "Ana Souza", string email = "ana@library.com") =>
         User.Create(name, email, "password-hash", UserRole.Member, Now);
 }
