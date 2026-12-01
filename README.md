@@ -54,6 +54,17 @@ dotnet run --project backend/src/Library.API   # API, creates the tables and dem
 cd frontend && npm install && npm start        # frontend
 ```
 
+API docs: http://localhost:5171/swagger. Sign in with `POST /api/auth/login`, then paste the `accessToken` in **Authorize**.
+
+### Demo logins
+
+| Role | Email | Password |
+|---|---|---|
+| Librarian | `librarian@library.com` | `Librarian123` |
+| Member | `member@library.com` | `Member123` |
+
+The connection string and the JWT key in `appsettings.Development.json` are for local use only.
+
 ## Tests
 
 ```bash
