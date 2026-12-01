@@ -83,4 +83,16 @@ public sealed class BookService(IBookRepository bookRepository, TimeProvider tim
         await bookRepository.UpdateAsync(book, cancellationToken);
         return Result.Updated;
     }
+
+    public async Task<ErrorOr<Deleted>> DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var book = await bookRepository.GetByIdAsync(id, cancellationToken);
+        if (book is null)
+        {
+            return BookErrors.NotFound;
+        }
+
+        await bookRepository.DeleteAsync(book, cancellationToken);
+        return Result.Deleted;
+    }
 }
