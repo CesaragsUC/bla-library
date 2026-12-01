@@ -9,4 +9,8 @@ public interface IBookRepository
     Task<int> CountAsync(CancellationToken cancellationToken);
 
     Task<Book?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<Book?> GetByIsbnAsync(string isbn, CancellationToken cancellationToken);
+
+    Task AddAsync(Book book, CancellationToken cancellationToken);
 }

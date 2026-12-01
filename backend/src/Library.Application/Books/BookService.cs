@@ -3,7 +3,7 @@ using Library.Domain.Books;
 
 namespace Library.Application.Books;
 
-public sealed class BookService(IBookRepository bookRepository)
+public sealed class BookService(IBookRepository bookRepository, TimeProvider timeProvider)
 {
     private const int MaxPageSize = 50;
 
@@ -39,5 +39,23 @@ public sealed class BookService(IBookRepository bookRepository)
         }
 
         return BookResponse.From(book);
+    }
+
+    public async Task<ErrorOr<BookResponse>> CreateAsync(BookRequest request, CancellationToken cancellationToken)
+    {
+        if (await bookRepository.GetByIsbnAsync(request.Isbn, cancellationToken) is not null)
+        {
+            return BookErrors.IsbnAlreadyInUse;
+        }
+
+        var book = Book.Create(
+            request.Title, request.Author, request.Isbn, request.PublishedYear, timeProvider.GetUtcNow().UtcDateTime);
+        if (book.IsError)
+        {
+            return book.Errors;
+        }
+
+        await bookRepository.AddAsync(book.Value, cancellationToken);
+        return BookResponse.From(book.Value);
     }
 }

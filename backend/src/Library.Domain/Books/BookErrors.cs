@@ -21,4 +21,6 @@ public static class BookErrors
         Error.Validation("publishedYear", $"Published year must be between {Book.MinPublishedYear} and the current year.");
 
     public static readonly Error NotFound = Error.NotFound(description: "Book not found.");
+
+    public static readonly Error IsbnAlreadyInUse = Error.Conflict(description: "A book with this ISBN already exists.");
 }
