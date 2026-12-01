@@ -1,0 +1,17 @@
+.spacer {
+  flex: 1;
+}
+
+.user {
+  margin-right: 8px;
+  font: var(--mat-sys-body-medium);
+}
+
+.role {
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-label-small);
+}

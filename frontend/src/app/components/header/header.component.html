@@ -1,0 +1,14 @@
+<mat-toolbar>
+  <span>Library</span>
+  <span class="spacer"></span>
+  @if (auth.user(); as user) {
+    <span class="user">
+      {{ user.name }}
+      <span class="role">{{ user.role }}</span>
+    </span>
+  }
+  <button mat-button (click)="signOut()">
+    <mat-icon>logout</mat-icon>
+    Sign out
+  </button>
+</mat-toolbar>

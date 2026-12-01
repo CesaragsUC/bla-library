@@ -1,0 +1,22 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+table {
+  width: 100%;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+// On a phone only the title and the author fit.
+@media (max-width: 599px) {
+  .mat-column-isbn,
+  .mat-column-publishedYear {
+    display: none;
+  }
+}
