@@ -57,6 +57,19 @@ public class BookTests
         AssertValidationError(result, "author");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("978853590204")]
+    [InlineData("97885359020440")]
+    [InlineData("978-8535902044")]
+    [InlineData("978853590204X")]
+    public void Create_WithIsbnThatIsNot13Digits_ReturnsIsbnError(string isbn)
+    {
+        var result = CreateBook(isbn: isbn);
+
+        AssertValidationError(result, "isbn");
+    }
+
     private static void AssertValidationError(ErrorOr<Book> result, string field)
     {
         Assert.True(result.IsError);
