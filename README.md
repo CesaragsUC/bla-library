@@ -74,3 +74,7 @@ dotnet test backend/Library.slnx
 ```
 
 Built with TDD: each rule starts as a failing test (`test:` commit), followed by the code that makes it pass (`feat:` commit).
+
+## Generative AI
+
+The prompt, the generated code and how it was reviewed: [docs/genai.md](docs/genai.md).
