@@ -8,4 +8,9 @@ public static class BookErrors
 
     public static readonly Error TitleTooLong =
         Error.Validation("title", $"Title must have at most {Book.TitleMaxLength} characters.");
+
+    public static readonly Error AuthorRequired = Error.Validation("author", "Author is required.");
+
+    public static readonly Error AuthorTooLong =
+        Error.Validation("author", $"Author must have at most {Book.AuthorMaxLength} characters.");
 }
