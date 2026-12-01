@@ -88,6 +88,15 @@ public class BookTests
         Assert.False(result.IsError);
     }
 
+    [Fact]
+    public void Create_WithSeveralInvalidFields_ReturnsAllErrors()
+    {
+        var result = Book.Create("", "", "123", 0, Now);
+
+        Assert.True(result.IsError);
+        Assert.Equal(new[] { "title", "author", "isbn", "publishedYear" }, result.Errors.Select(error => error.Code));
+    }
+
     private static void AssertValidationError(ErrorOr<Book> result, string field)
     {
         Assert.True(result.IsError);
