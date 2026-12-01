@@ -21,7 +21,7 @@ public sealed class User
         {
             Id = Guid.CreateVersion7(),
             Name = name,
-            Email = email,
+            Email = email.ToLowerInvariant(),
             PasswordHash = passwordHash,
             Role = role,
             CreatedAt = now,
