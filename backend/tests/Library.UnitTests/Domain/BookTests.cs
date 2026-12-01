@@ -28,7 +28,7 @@ public class BookTests
     {
         var result = CreateBook(title: title);
 
-        AssertValidationError(result, "title");
+        ErrorAssert.HasValidationError(result, "title");
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class BookTests
     {
         var result = CreateBook(title: new string('a', 201));
 
-        AssertValidationError(result, "title");
+        ErrorAssert.HasValidationError(result, "title");
     }
 
     [Theory]
@@ -46,7 +46,7 @@ public class BookTests
     {
         var result = CreateBook(author: author);
 
-        AssertValidationError(result, "author");
+        ErrorAssert.HasValidationError(result, "author");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class BookTests
     {
         var result = CreateBook(author: new string('a', 151));
 
-        AssertValidationError(result, "author");
+        ErrorAssert.HasValidationError(result, "author");
     }
 
     [Theory]
@@ -67,7 +67,7 @@ public class BookTests
     {
         var result = CreateBook(isbn: isbn);
 
-        AssertValidationError(result, "isbn");
+        ErrorAssert.HasValidationError(result, "isbn");
     }
 
     [Theory]
@@ -77,7 +77,7 @@ public class BookTests
     {
         var result = CreateBook(publishedYear: publishedYear);
 
-        AssertValidationError(result, "publishedYear");
+        ErrorAssert.HasValidationError(result, "publishedYear");
     }
 
     [Fact]
@@ -121,14 +121,8 @@ public class BookTests
 
         var result = book.Update("", "Machado de Assis", "9788535902044", 1899, Now);
 
-        AssertValidationError(result, "title");
+        ErrorAssert.HasValidationError(result, "title");
         Assert.Equal("Dom Casmurro", book.Title);
-    }
-
-    private static void AssertValidationError<T>(ErrorOr<T> result, string field)
-    {
-        Assert.True(result.IsError);
-        Assert.Contains(result.Errors, error => error.Type == ErrorType.Validation && error.Code == field);
     }
 
     private static ErrorOr<Book> CreateBook(

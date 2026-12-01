@@ -29,6 +29,24 @@ public class UserTests
         Assert.Equal("ana@library.com", result.Value.Email);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Create_WithEmptyName_ReturnsNameError(string name)
+    {
+        var result = CreateUser(name: name);
+
+        ErrorAssert.HasValidationError(result, "name");
+    }
+
+    [Fact]
+    public void Create_WithNameLongerThan100Characters_ReturnsNameError()
+    {
+        var result = CreateUser(name: new string('a', 101));
+
+        ErrorAssert.HasValidationError(result, "name");
+    }
+
     private static ErrorOr<User> CreateUser(string name = "Ana Souza", string email = "ana@library.com") =>
         User.Create(name, email, "password-hash", UserRole.Member, Now);
 }
