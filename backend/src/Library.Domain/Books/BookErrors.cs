@@ -13,4 +13,7 @@ public static class BookErrors
 
     public static readonly Error AuthorTooLong =
         Error.Validation("author", $"Author must have at most {Book.AuthorMaxLength} characters.");
+
+    public static readonly Error InvalidIsbn =
+        Error.Validation("isbn", $"ISBN must have exactly {Book.IsbnLength} digits.");
 }

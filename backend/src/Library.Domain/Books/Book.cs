@@ -6,6 +6,7 @@ public sealed class Book
 {
     public const int TitleMaxLength = 200;
     public const int AuthorMaxLength = 150;
+    public const int IsbnLength = 13;
 
     public Guid Id { get; private set; }
     public string Title { get; private set; } = string.Empty;
@@ -38,6 +39,11 @@ public sealed class Book
         if (author.Length > AuthorMaxLength)
         {
             return BookErrors.AuthorTooLong;
+        }
+
+        if (isbn.Length != IsbnLength || !isbn.All(char.IsAsciiDigit))
+        {
+            return BookErrors.InvalidIsbn;
         }
 
         return new Book
