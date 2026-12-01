@@ -36,4 +36,26 @@ body {
   margin: 0;
   height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
+
+main {
+  padding: 16px;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.auth-card {
+  max-width: 400px;
+  margin: 32px auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-error {
+  color: var(--mat-sys-error);
+}

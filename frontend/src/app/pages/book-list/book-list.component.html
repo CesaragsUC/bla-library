@@ -1,0 +1,47 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Books</h1>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading books" />
+  }
+
+  @if (failed()) {
+    <p>Could not load the books.</p>
+    <button mat-stroked-button type="button" (click)="load()">Try again</button>
+  } @else if (bookPage(); as bookPage) {
+    @if (bookPage.totalCount === 0) {
+      <p>No books yet</p>
+    } @else {
+      <table mat-table [dataSource]="bookPage.items">
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Title</th>
+          <td mat-cell *matCellDef="let book">{{ book.title }}</td>
+        </ng-container>
+        <ng-container matColumnDef="author">
+          <th mat-header-cell *matHeaderCellDef>Author</th>
+          <td mat-cell *matCellDef="let book">{{ book.author }}</td>
+        </ng-container>
+        <ng-container matColumnDef="isbn">
+          <th mat-header-cell *matHeaderCellDef>ISBN</th>
+          <td mat-cell *matCellDef="let book">{{ book.isbn }}</td>
+        </ng-container>
+        <ng-container matColumnDef="publishedYear">
+          <th mat-header-cell *matHeaderCellDef>Year</th>
+          <td mat-cell *matCellDef="let book">{{ book.publishedYear }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let book; columns: columns"></tr>
+      </table>
+      <mat-paginator
+        [length]="bookPage.totalCount"
+        [pageSize]="pageSize"
+        [pageIndex]="pageIndex()"
+        [hidePageSize]="true"
+        (page)="changePage($event)"
+      />
+    }
+  }
+</div>

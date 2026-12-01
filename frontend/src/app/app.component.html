@@ -1,1 +1,6 @@
-<router-outlet />
+@if (auth.isLoggedIn()) {
+  <app-header />
+}
+<main>
+  <router-outlet />
+</main>
