@@ -21,6 +21,30 @@ public class BookTests
         Assert.Equal(Now, result.Value.CreatedAt);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Create_WithEmptyTitle_ReturnsTitleError(string title)
+    {
+        var result = CreateBook(title: title);
+
+        AssertValidationError(result, "title");
+    }
+
+    [Fact]
+    public void Create_WithTitleLongerThan200Characters_ReturnsTitleError()
+    {
+        var result = CreateBook(title: new string('a', 201));
+
+        AssertValidationError(result, "title");
+    }
+
+    private static void AssertValidationError(ErrorOr<Book> result, string field)
+    {
+        Assert.True(result.IsError);
+        Assert.Contains(result.Errors, error => error.Type == ErrorType.Validation && error.Code == field);
+    }
+
     private static ErrorOr<Book> CreateBook(
         string title = "Dom Casmurro",
         string author = "Machado de Assis",
