@@ -22,34 +22,10 @@ public sealed class Book
 
     public static ErrorOr<Book> Create(string title, string author, string isbn, int publishedYear, DateTime now)
     {
-        if (string.IsNullOrWhiteSpace(title))
+        var errors = Validate(title, author, isbn, publishedYear, now);
+        if (errors.Count > 0)
         {
-            return BookErrors.TitleRequired;
-        }
-
-        if (title.Length > TitleMaxLength)
-        {
-            return BookErrors.TitleTooLong;
-        }
-
-        if (string.IsNullOrWhiteSpace(author))
-        {
-            return BookErrors.AuthorRequired;
-        }
-
-        if (author.Length > AuthorMaxLength)
-        {
-            return BookErrors.AuthorTooLong;
-        }
-
-        if (isbn.Length != IsbnLength || !isbn.All(char.IsAsciiDigit))
-        {
-            return BookErrors.InvalidIsbn;
-        }
-
-        if (publishedYear < MinPublishedYear || publishedYear > now.Year)
-        {
-            return BookErrors.InvalidPublishedYear;
+            return errors;
         }
 
         return new Book
@@ -61,5 +37,40 @@ public sealed class Book
             PublishedYear = publishedYear,
             CreatedAt = now,
         };
+    }
+
+    private static List<Error> Validate(string title, string author, string isbn, int publishedYear, DateTime now)
+    {
+        var errors = new List<Error>();
+
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            errors.Add(BookErrors.TitleRequired);
+        }
+        else if (title.Length > TitleMaxLength)
+        {
+            errors.Add(BookErrors.TitleTooLong);
+        }
+
+        if (string.IsNullOrWhiteSpace(author))
+        {
+            errors.Add(BookErrors.AuthorRequired);
+        }
+        else if (author.Length > AuthorMaxLength)
+        {
+            errors.Add(BookErrors.AuthorTooLong);
+        }
+
+        if (isbn.Length != IsbnLength || !isbn.All(char.IsAsciiDigit))
+        {
+            errors.Add(BookErrors.InvalidIsbn);
+        }
+
+        if (publishedYear < MinPublishedYear || publishedYear > now.Year)
+        {
+            errors.Add(BookErrors.InvalidPublishedYear);
+        }
+
+        return errors;
     }
 }
