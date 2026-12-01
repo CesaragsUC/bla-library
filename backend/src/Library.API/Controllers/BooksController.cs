@@ -1,8 +1,11 @@
 using Library.Application.Books;
+using Library.Domain.Users;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Library.API.Controllers;
 
+[Authorize]
 [Route("api/books")]
 public sealed class BooksController(IBookService bookService) : ApiControllerBase
 {
@@ -22,6 +25,7 @@ public sealed class BooksController(IBookService bookService) : ApiControllerBas
     }
 
     [HttpPost]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<IActionResult> Create(BookRequest request, CancellationToken cancellationToken)
     {
         var result = await bookService.CreateAsync(request, cancellationToken);
@@ -31,6 +35,7 @@ public sealed class BooksController(IBookService bookService) : ApiControllerBas
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<IActionResult> Update(Guid id, BookRequest request, CancellationToken cancellationToken)
     {
         var result = await bookService.UpdateAsync(id, request, cancellationToken);
@@ -38,6 +43,7 @@ public sealed class BooksController(IBookService bookService) : ApiControllerBas
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         var result = await bookService.DeleteAsync(id, cancellationToken);

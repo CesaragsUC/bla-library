@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Library.Application.Auth;
 using Library.Infrastructure.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
 
@@ -24,6 +25,7 @@ public sealed class AuthController(IAuthService authService) : ApiControllerBase
     }
 
     // Reads the user from the token itself, so there is no database call and no CancellationToken.
+    [Authorize]
     [HttpGet("me")]
     public IActionResult Me() => Ok(new UserResponse(
         Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub)!),
