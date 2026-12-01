@@ -39,6 +39,24 @@ public class BookTests
         AssertValidationError(result, "title");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Create_WithEmptyAuthor_ReturnsAuthorError(string author)
+    {
+        var result = CreateBook(author: author);
+
+        AssertValidationError(result, "author");
+    }
+
+    [Fact]
+    public void Create_WithAuthorLongerThan150Characters_ReturnsAuthorError()
+    {
+        var result = CreateBook(author: new string('a', 151));
+
+        AssertValidationError(result, "author");
+    }
+
     private static void AssertValidationError(ErrorOr<Book> result, string field)
     {
         Assert.True(result.IsError);
