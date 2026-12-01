@@ -20,4 +20,27 @@ public sealed class BooksController(IBookService bookService) : ApiControllerBas
         var result = await bookService.GetByIdAsync(id, cancellationToken);
         return result.IsError ? Problem(result.Errors) : Ok(result.Value);
     }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(BookRequest request, CancellationToken cancellationToken)
+    {
+        var result = await bookService.CreateAsync(request, cancellationToken);
+        return result.IsError
+            ? Problem(result.Errors)
+            : CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, BookRequest request, CancellationToken cancellationToken)
+    {
+        var result = await bookService.UpdateAsync(id, request, cancellationToken);
+        return result.IsError ? Problem(result.Errors) : NoContent();
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await bookService.DeleteAsync(id, cancellationToken);
+        return result.IsError ? Problem(result.Errors) : NoContent();
+    }
 }
