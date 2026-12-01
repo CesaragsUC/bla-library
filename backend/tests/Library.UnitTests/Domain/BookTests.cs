@@ -97,7 +97,35 @@ public class BookTests
         Assert.Equal(new[] { "title", "author", "isbn", "publishedYear" }, result.Errors.Select(error => error.Code));
     }
 
-    private static void AssertValidationError(ErrorOr<Book> result, string field)
+    [Fact]
+    public void Update_WithValidData_ChangesTheBook()
+    {
+        var book = CreateBook().Value;
+        var originalId = book.Id;
+
+        var result = book.Update("Quincas Borba", "Machado de Assis", "9788572326972", 1891, Now.AddDays(1));
+
+        Assert.False(result.IsError);
+        Assert.Equal(originalId, book.Id);
+        Assert.Equal("Quincas Borba", book.Title);
+        Assert.Equal("Machado de Assis", book.Author);
+        Assert.Equal("9788572326972", book.Isbn);
+        Assert.Equal(1891, book.PublishedYear);
+        Assert.Equal(Now, book.CreatedAt);
+    }
+
+    [Fact]
+    public void Update_WithInvalidData_ReturnsErrorsAndKeepsTheBook()
+    {
+        var book = CreateBook().Value;
+
+        var result = book.Update("", "Machado de Assis", "9788535902044", 1899, Now);
+
+        AssertValidationError(result, "title");
+        Assert.Equal("Dom Casmurro", book.Title);
+    }
+
+    private static void AssertValidationError<T>(ErrorOr<T> result, string field)
     {
         Assert.True(result.IsError);
         Assert.Contains(result.Errors, error => error.Type == ErrorType.Validation && error.Code == field);
