@@ -39,6 +39,21 @@ public sealed class Book
         };
     }
 
+    public ErrorOr<Updated> Update(string title, string author, string isbn, int publishedYear, DateTime now)
+    {
+        var errors = Validate(title, author, isbn, publishedYear, now);
+        if (errors.Count > 0)
+        {
+            return errors;
+        }
+
+        Title = title;
+        Author = author;
+        Isbn = isbn;
+        PublishedYear = publishedYear;
+        return Result.Updated;
+    }
+
     private static List<Error> Validate(string title, string author, string isbn, int publishedYear, DateTime now)
     {
         var errors = new List<Error>();
