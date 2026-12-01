@@ -10,7 +10,7 @@ public sealed class BookRepository(LibraryDbContext dbContext) : IBookRepository
         await dbContext.Books
             .AsNoTracking()
             .OrderBy(book => book.Title)
-            .Skip((page - 1) * pageSize)
+            .Skip(BooksBefore(page, pageSize))
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
@@ -40,4 +40,7 @@ public sealed class BookRepository(LibraryDbContext dbContext) : IBookRepository
         dbContext.Books.Remove(book);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    // In int, a huge page number overflows into a negative offset, which PostgreSQL rejects.
+    private static int BooksBefore(int page, int pageSize) => (int)Math.Min((page - 1L) * pageSize, int.MaxValue);
 }
