@@ -1,4 +1,5 @@
 using ErrorOr;
+using Library.Domain.Books;
 
 namespace Library.Application.Books;
 
@@ -27,5 +28,16 @@ public sealed class BookService(IBookRepository bookRepository)
         var totalCount = await bookRepository.CountAsync(cancellationToken);
 
         return new BookPageResponse(books.Select(BookResponse.From).ToList(), page, pageSize, totalCount);
+    }
+
+    public async Task<ErrorOr<BookResponse>> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var book = await bookRepository.GetByIdAsync(id, cancellationToken);
+        if (book is null)
+        {
+            return BookErrors.NotFound;
+        }
+
+        return BookResponse.From(book);
     }
 }

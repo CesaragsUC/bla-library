@@ -19,4 +19,6 @@ public static class BookErrors
 
     public static readonly Error InvalidPublishedYear =
         Error.Validation("publishedYear", $"Published year must be between {Book.MinPublishedYear} and the current year.");
+
+    public static readonly Error NotFound = Error.NotFound(description: "Book not found.");
 }
