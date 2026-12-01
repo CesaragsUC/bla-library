@@ -70,6 +70,24 @@ public class BookTests
         AssertValidationError(result, "isbn");
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2027)]
+    public void Create_WithPublishedYearOutOfRange_ReturnsPublishedYearError(int publishedYear)
+    {
+        var result = CreateBook(publishedYear: publishedYear);
+
+        AssertValidationError(result, "publishedYear");
+    }
+
+    [Fact]
+    public void Create_WithPublishedYearEqualToCurrentYear_ReturnsBook()
+    {
+        var result = CreateBook(publishedYear: Now.Year);
+
+        Assert.False(result.IsError);
+    }
+
     private static void AssertValidationError(ErrorOr<Book> result, string field)
     {
         Assert.True(result.IsError);
