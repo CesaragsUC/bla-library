@@ -21,6 +21,14 @@ public class UserTests
         Assert.Equal(Now, result.Value.CreatedAt);
     }
 
+    [Fact]
+    public void Create_WithUppercaseEmail_StoresTheEmailInLowercase()
+    {
+        var result = CreateUser(email: "Ana@Library.COM");
+
+        Assert.Equal("ana@library.com", result.Value.Email);
+    }
+
     private static ErrorOr<User> CreateUser(string name = "Ana Souza", string email = "ana@library.com") =>
         User.Create(name, email, "password-hash", UserRole.Member, Now);
 }
