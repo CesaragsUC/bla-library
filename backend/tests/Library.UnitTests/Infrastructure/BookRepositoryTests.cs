@@ -63,6 +63,17 @@ public sealed class BookRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task GetPage_WithAHugePageNumber_ReturnsNoBooks()
+    {
+        await Repository().AddAsync(CreateBook("Dom Casmurro", "9788535902044"), CancellationToken.None);
+
+        // (page - 1) * pageSize no longer fits in an int.
+        var books = await Repository().GetPageAsync(int.MaxValue, 50, CancellationToken.None);
+
+        Assert.Empty(books);
+    }
+
+    [Fact]
     public async Task Count_ReturnsHowManyBooksExist()
     {
         await Repository().AddAsync(CreateBook("Dom Casmurro", "9788535902044"), CancellationToken.None);
