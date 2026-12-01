@@ -3,7 +3,7 @@ using Library.Domain.Books;
 
 namespace Library.Application.Books;
 
-public sealed class BookService(IBookRepository bookRepository, TimeProvider timeProvider)
+public sealed class BookService(IBookRepository bookRepository, TimeProvider timeProvider) : IBookService
 {
     private const int MaxPageSize = 50;
 
