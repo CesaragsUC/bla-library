@@ -54,6 +54,8 @@ dotnet run --project backend/src/Library.API   # API, creates the tables and dem
 cd frontend && npm install && npm start        # frontend
 ```
 
+App: http://localhost:4300 (sign in with one of the demo logins below).
+
 API docs: http://localhost:5171/swagger. Sign in with `POST /api/auth/login`, then paste the `accessToken` in **Authorize**.
 
 ### Demo logins
