@@ -1,6 +1,12 @@
 <div class="page">
   <div class="page-header">
     <h1>Books</h1>
+    @if (auth.isAdmin()) {
+      <a mat-flat-button routerLink="/books/new">
+        <mat-icon>add</mat-icon>
+        New book
+      </a>
+    }
   </div>
 
   @if (loading()) {
@@ -30,6 +36,26 @@
         <ng-container matColumnDef="publishedYear">
           <th mat-header-cell *matHeaderCellDef>Year</th>
           <td mat-cell *matCellDef="let book">{{ book.publishedYear }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let book" class="actions">
+            <a
+              mat-icon-button
+              [routerLink]="['/books', book.id, 'edit']"
+              [attr.aria-label]="'Edit ' + book.title"
+            >
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Delete ' + book.title"
+              (click)="deleteBook(book)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="columns"></tr>

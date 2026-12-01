@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './guards/auth.guard';
+import { adminGuard, authGuard, guestGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -18,6 +18,18 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./pages/book-list/book-list.component').then((m) => m.BookListComponent),
+  },
+  {
+    path: 'books/new',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () =>
+      import('./pages/book-form/book-form.component').then((m) => m.BookFormComponent),
+  },
+  {
+    path: 'books/:id/edit',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () =>
+      import('./pages/book-form/book-form.component').then((m) => m.BookFormComponent),
   },
   { path: '**', redirectTo: 'books' },
 ];

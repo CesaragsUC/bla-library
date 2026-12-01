@@ -1,0 +1,35 @@
+<div class="book-form">
+  <h1>{{ bookId ? 'Edit book' : 'New book' }}</h1>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading the book" />
+  }
+
+  <form class="form" [formGroup]="form" (ngSubmit)="save()">
+    <mat-form-field>
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" />
+      <mat-error>{{ errorMessage(form.controls.title) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Author</mat-label>
+      <input matInput formControlName="author" />
+      <mat-error>{{ errorMessage(form.controls.author) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>ISBN</mat-label>
+      <input matInput formControlName="isbn" inputmode="numeric" />
+      <mat-error>{{ errorMessage(form.controls.isbn) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Year</mat-label>
+      <input matInput type="number" formControlName="publishedYear" />
+      <mat-error>{{ errorMessage(form.controls.publishedYear) }}</mat-error>
+    </mat-form-field>
+
+    <div class="form-actions">
+      <a mat-button routerLink="/books">Cancel</a>
+      <button mat-flat-button type="submit" [disabled]="saving() || loading()">Save</button>
+    </div>
+  </form>
+</div>
