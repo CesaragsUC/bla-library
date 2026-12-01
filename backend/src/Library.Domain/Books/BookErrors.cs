@@ -16,4 +16,7 @@ public static class BookErrors
 
     public static readonly Error InvalidIsbn =
         Error.Validation("isbn", $"ISBN must have exactly {Book.IsbnLength} digits.");
+
+    public static readonly Error InvalidPublishedYear =
+        Error.Validation("publishedYear", $"Published year must be between {Book.MinPublishedYear} and the current year.");
 }

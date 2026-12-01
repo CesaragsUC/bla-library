@@ -7,6 +7,7 @@ public sealed class Book
     public const int TitleMaxLength = 200;
     public const int AuthorMaxLength = 150;
     public const int IsbnLength = 13;
+    public const int MinPublishedYear = 1;
 
     public Guid Id { get; private set; }
     public string Title { get; private set; } = string.Empty;
@@ -44,6 +45,11 @@ public sealed class Book
         if (isbn.Length != IsbnLength || !isbn.All(char.IsAsciiDigit))
         {
             return BookErrors.InvalidIsbn;
+        }
+
+        if (publishedYear < MinPublishedYear || publishedYear > now.Year)
+        {
+            return BookErrors.InvalidPublishedYear;
         }
 
         return new Book
