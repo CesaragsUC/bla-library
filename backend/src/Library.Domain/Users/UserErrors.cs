@@ -13,4 +13,6 @@ public static class UserErrors
 
     public static readonly Error EmailTooLong =
         Error.Validation("email", $"Email must have at most {User.EmailMaxLength} characters.");
+
+    public static readonly Error EmailAlreadyInUse = Error.Conflict(description: "This email is already in use.");
 }
