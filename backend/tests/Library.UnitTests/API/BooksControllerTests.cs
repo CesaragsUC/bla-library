@@ -61,7 +61,97 @@ public class BooksControllerTests
         Assert.Equal("Book not found.", Assert.IsType<ProblemDetails>(notFound.Value).Title);
     }
 
+    [Fact]
+    public async Task Create_ReturnsCreatedWithTheBookAndWhereToFindIt()
+    {
+        var request = Request();
+        var book = Book();
+        _bookService.CreateAsync(request, Arg.Any<CancellationToken>()).Returns(book);
+
+        var result = await Controller().Create(request, CancellationToken.None);
+
+        var created = Assert.IsType<CreatedAtActionResult>(result);
+        Assert.Equal(nameof(BooksController.GetById), created.ActionName);
+        Assert.Equal(book.Id, created.RouteValues!["id"]);
+        Assert.Same(book, created.Value);
+    }
+
+    [Fact]
+    public async Task Create_WithInvalidFields_ReturnsBadRequestWithEveryField()
+    {
+        _bookService.CreateAsync(Arg.Any<BookRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Error> { BookErrors.TitleRequired, BookErrors.InvalidIsbn });
+
+        var result = await Controller().Create(Request(), CancellationToken.None);
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        var problem = Assert.IsType<ValidationProblemDetails>(badRequest.Value);
+        Assert.Equal(["isbn", "title"], problem.Errors.Keys.Order());
+    }
+
+    [Fact]
+    public async Task Create_WhenIsbnIsAlreadyInUse_ReturnsConflict()
+    {
+        _bookService.CreateAsync(Arg.Any<BookRequest>(), Arg.Any<CancellationToken>())
+            .Returns(BookErrors.IsbnAlreadyInUse);
+
+        var result = await Controller().Create(Request(), CancellationToken.None);
+
+        var conflict = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status409Conflict, conflict.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_ReturnsNoContent()
+    {
+        var id = Guid.NewGuid();
+        var request = Request();
+        _bookService.UpdateAsync(id, request, Arg.Any<CancellationToken>()).Returns(Result.Updated);
+
+        var result = await Controller().Update(id, request, CancellationToken.None);
+
+        Assert.IsType<NoContentResult>(result);
+        await _bookService.Received().UpdateAsync(id, request, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Update_WhenBookDoesNotExist_ReturnsNotFound()
+    {
+        _bookService.UpdateAsync(Arg.Any<Guid>(), Arg.Any<BookRequest>(), Arg.Any<CancellationToken>())
+            .Returns(BookErrors.NotFound);
+
+        var result = await Controller().Update(Guid.NewGuid(), Request(), CancellationToken.None);
+
+        var notFound = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_ReturnsNoContent()
+    {
+        var id = Guid.NewGuid();
+        _bookService.DeleteAsync(id, Arg.Any<CancellationToken>()).Returns(Result.Deleted);
+
+        var result = await Controller().Delete(id, CancellationToken.None);
+
+        Assert.IsType<NoContentResult>(result);
+        await _bookService.Received().DeleteAsync(id, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Delete_WhenBookDoesNotExist_ReturnsNotFound()
+    {
+        _bookService.DeleteAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(BookErrors.NotFound);
+
+        var result = await Controller().Delete(Guid.NewGuid(), CancellationToken.None);
+
+        var notFound = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status404NotFound, notFound.StatusCode);
+    }
+
     private BooksController Controller() => new(_bookService);
+
+    private static BookRequest Request() => new("Clean Code", "Robert C. Martin", "9780132350884", 2008);
 
     private static BookResponse Book() =>
         new(Guid.NewGuid(), "Clean Code", "Robert C. Martin", "9780132350884", 2008);
