@@ -109,6 +109,67 @@ public class BookServiceTests
         await _bookRepository.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
     }
 
+    [Fact]
+    public async Task Update_WithValidData_SavesTheChanges()
+    {
+        var book = CreateBook();
+        _bookRepository.GetByIdAsync(book.Id, Arg.Any<CancellationToken>()).Returns(book);
+
+        var result = await Service().UpdateAsync(book.Id, ValidRequest() with { Title = "Quincas Borba" }, CancellationToken.None);
+
+        Assert.False(result.IsError);
+        Assert.Equal("Quincas Borba", book.Title);
+        await _bookRepository.Received(1).UpdateAsync(book, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Update_WhenBookDoesNotExist_ReturnsNotFound()
+    {
+        var result = await Service().UpdateAsync(Guid.NewGuid(), ValidRequest(), CancellationToken.None);
+
+        Assert.Equal(BookErrors.NotFound, result.FirstError);
+        await _bookRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Update_WithInvalidData_ReturnsErrorsAndSavesNothing()
+    {
+        var book = CreateBook();
+        _bookRepository.GetByIdAsync(book.Id, Arg.Any<CancellationToken>()).Returns(book);
+
+        var result = await Service().UpdateAsync(book.Id, ValidRequest() with { Title = "" }, CancellationToken.None);
+
+        ErrorAssert.HasValidationError(result, "title");
+        await _bookRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Update_WhenIsbnBelongsToAnotherBook_ReturnsConflict()
+    {
+        var book = CreateBook();
+        _bookRepository.GetByIdAsync(book.Id, Arg.Any<CancellationToken>()).Returns(book);
+        _bookRepository.GetByIsbnAsync("9788572326972", Arg.Any<CancellationToken>())
+            .Returns(CreateBook(isbn: "9788572326972"));
+
+        var result = await Service().UpdateAsync(book.Id, ValidRequest() with { Isbn = "9788572326972" }, CancellationToken.None);
+
+        Assert.Equal(BookErrors.IsbnAlreadyInUse, result.FirstError);
+        await _bookRepository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Update_WhenIsbnIsUnchanged_SavesTheChanges()
+    {
+        var book = CreateBook();
+        _bookRepository.GetByIdAsync(book.Id, Arg.Any<CancellationToken>()).Returns(book);
+        _bookRepository.GetByIsbnAsync(book.Isbn, Arg.Any<CancellationToken>()).Returns(book);
+
+        var result = await Service().UpdateAsync(book.Id, ValidRequest() with { PublishedYear = 1900 }, CancellationToken.None);
+
+        Assert.False(result.IsError);
+        await _bookRepository.Received(1).UpdateAsync(book, Arg.Any<CancellationToken>());
+    }
+
     private BookService Service() => new(_bookRepository, new FakeTimeProvider(Now));
 
     private static BookRequest ValidRequest() => new("Dom Casmurro", "Machado de Assis", "9788535902044", 1899);
